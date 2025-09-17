@@ -1,0 +1,454 @@
+!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Top Up FF & ML — Web Order + WA</title>
+  <style>
+    :root{--accent:#0b84ff;--muted:#666}
+    body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:16px; background:#f3f6fb; color:#111}
+    .wrap{max-width:1100px;margin:0 auto;display:flex;gap:16px;flex-wrap:wrap}
+    .card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+    .products{flex:1;min-width:320px}
+    .cart{width:360px;min-width:300px}
+    h1{margin:0 0 6px 0;font-size:20px}
+    h2{margin:8px 0}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .prod{border:1px solid #e6eef9;border-radius:8px;padding:8px;background:linear-gradient(180deg,#fff,#fbfdff)}
+    .prod img{width:100%;height:96px;object-fit:contain;background:#fff;border-radius:6px}
+    .prod .nm{font-weight:600;margin:6px 0}
+    .btn{display:inline-block;padding:8px 10px;border-radius:8px;background:var(--accent);color:#fff;border:none;cursor:pointer}
+    .btn.secondary{background:#edf2ff;color:var(--accent);border:1px solid #dbe8ff}
+    .cart-list{max-height:320px;overflow:auto;margin-bottom:8px}
+    .cart-item{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px dashed #eee}
+    .small{font-size:13px;color:var(--muted)}
+    input,select{width:100%;padding:8px;border-radius:6px;border:1px solid #d0d7e6;margin:6px 0;box-sizing:border-box}
+    .total{font-weight:700;font-size:16px;margin-top:8px}
+    .muted{color:var(--muted);font-size:13px}
+    /* chat widget */
+    .chat-btn{position:fixed;right:18px;bottom:18px;background:var(--accent);color:#fff;padding:12px;border-radius:999px;box-shadow:0 6px 18px rgba(11,132,255,0.25);cursor:pointer;border:none}
+    .chat-panel{position:fixed;right:18px;bottom:74px;width:320px;height:420px;background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(2,6,23,0.12);display:flex;flex-direction:column;overflow:hidden}
+    .chat-header{padding:10px;border-bottom:1px solid #f1f4f9;background:linear-gradient(90deg,#f7fbff,#ffffff)}
+    .chat-body{flex:1;padding:10px;overflow:auto;background:#f8fbff}
+    .chat-input{padding:10px;border-top:1px solid #f1f4f9}
+    .msg{margin-bottom:8px;max-width:80%;}
+    .msg.user{align-self:flex-end;background:linear-gradient(180deg,#0b84ff,#0072e6);color:#fff;padding:8px;border-radius:8px}
+    .msg.admin{align-self:flex-start;background:#eef1ff;color:#0b3c75;padding:8px;border-radius:8px}
+    .small-btn{padding:6px 8px;border-radius:6px;background:#eef2ff;border:1px solid #d6e4ff;color:#0b3c75;cursor:pointer;font-size:13px}
+    .note{font-size:12px;color:#666;margin-top:6px}
+    .hidden{display:none}
+    .flex{display:flex;gap:8px;align-items:center}
+    .admin-badge{background:#fde68a;padding:4px 8px;border-radius:999px;font-size:12px}
+    footer{margin-top:16px;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div style="max-width:1100px;margin:0 auto">
+    <header style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <h1>Top Up FF & ML — Web Order</h1>
+        <div class="muted">Pilih paket, checkout, & kirim pesanan langsung ke WhatsApp admin.</div>
+      </div>
+      <div style="text-align:right">
+        <div class="admin-badge">Admin Lokal View: <a href="?admin=1" class="small muted">buka</a></div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <!-- products -->
+      <div class="products card">
+        <h2>Paket Populer</h2>
+        <div class="grid">
+          <!-- Free Fire -->
+          <div class="prod">
+            <img src="https://seeklogo.com/images/F/free-fire-logo-87B5D3CBF4-seeklogo.com.png" alt="FF">
+            <div class="nm">100 Diamonds — Free Fire</div>
+            <div class="small">Rp 15.000</div>
+            <div style="margin-top:8px"><button class="btn" onclick="addToCart('100 Diamonds FF',15000)">Tambah</button></div>
+          </div>
+
+          <div class="prod">
+            <img src="https://seeklogo.com/images/F/free-fire-logo-87B5D3CBF4-seeklogo.com.png" alt="FF">
+            <div class="nm">500 Diamonds — Free Fire</div>
+            <div class="small">Rp 70.000</div>
+            <div style="margin-top:8px"><button class="btn" onclick="addToCart('500 Diamonds FF',70000)">Tambah</button></div>
+          </div>
+
+          <!-- Mobile Legends -->
+          <div class="prod">
+            <img src="https://seeklogo.com/images/M/mobile-legends-logo-7D74084F5F-seeklogo.com.png" alt="ML">
+            <div class="nm">86 Diamonds — Mobile Legends</div>
+            <div class="small">Rp 20.000</div>
+            <div style="margin-top:8px"><button class="btn" onclick="addToCart('86 Diamonds ML',20000)">Tambah</button></div>
+          </div>
+
+          <div class="prod">
+            <img src="https://seeklogo.com/images/M/mobile-legends-logo-7D74084F5F-seeklogo.com.png" alt="ML">
+            <div class="nm">257 Diamonds — Mobile Legends</div>
+            <div class="small">Rp 60.000</div>
+            <div style="margin-top:8px"><button class="btn" onclick="addToCart('257 Diamonds ML',60000)">Tambah</button></div>
+          </div>
+        </div>
+
+        <footer class="note">Ganti gambar & paket sesuai stokmu. Harga contoh saja.</footer>
+      </div>
+
+      <!-- cart & checkout -->
+      <aside class="cart card">
+        <h2>🛒 Keranjang</h2>
+        <div id="cart-list" class="cart-list"></div>
+
+        <div class="total">Total: Rp <span id="total">0</span></div>
+
+        <h3 style="margin-top:10px">Data Pemesan</h3>
+        <input id="username" placeholder="Username / ID Game (contoh: Alief123)" />
+        <input id="phone" placeholder="Nomor HP penerima (contoh: 081234567890)" />
+        <select id="payment">
+          <option value="">Pilih Metode Pembayaran</option>
+          <option>Gopay</option>
+          <option>Dana</option>
+          <option>OVO</option>
+          <option>Pulsa</option>
+        </select>
+
+        <label class="muted" style="font-size:13px">Upload bukti transfer (opsional)</label>
+        <input type="file" id="receipt" accept="image/*" />
+        <img id="preview" style="max-width:100%;border-radius:8px;display:none;margin-top:8px" />
+
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn" onclick="sendOrderToWA()">Kirim Pesanan via WhatsApp</button>
+          <button class="btn secondary" onclick="saveOrderLocal()">Simpan Lokal</button>
+        </div>
+
+        <div id="order-msg" class="muted" style="margin-top:8px"></div>
+
+        <footer style="margin-top:8px" class="muted small">Catatan: tombol akan membuka WhatsApp/WA Web. Pastikan nomor admin sudah diset.</footer>
+      </aside>
+    </div>
+
+    <footer>
+      <div class="muted">File ini menyimpan data orders & chats di browser (localStorage). Untuk produksi, buat backend + database + integrasi WhatsApp Business API.</div>
+    </footer>
+  </div>
+
+  <!-- Chat widget -->
+  <button class="chat-btn" id="openChatBtn" title="Chat Admin">Chat Admin</button>
+
+  <div id="chatPanel" class="chat-panel hidden" aria-hidden="true">
+    <div class="chat-header">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><strong>Chat dengan Admin</strong><div class="small muted">Pesan akan disimpan lokal</div></div>
+        <div><button onclick="toggleChat()" class="small-btn">Tutup</button></div>
+      </div>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-input">
+      <input id="chatName" placeholder="Nama (opsional)" />
+      <input id="chatPhone" placeholder="Nomor HPmu (contoh:0812345)" />
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="chatText" placeholder="Tulis pesan..." style="flex:1" />
+        <button class="small-btn" onclick="sendChat()">Kirim</button>
+      </div>
+      <div style="margin-top:8px" class="muted small">Setiap pesan punya tombol <em>\"Kirim ke WA Admin\"</em> untuk buka WA.</div>
+    </div>
+  </div>
+
+  <script>
+    // ====== KONFIGURASI ======
+    // Ganti ADMIN_PHONE dengan nomor admin dalam format internasional tanpa +, contoh: 6281234567890
+    const ADMIN_PHONE = '6281234567890'; // <-- GANTI NOMOR ADMIN DI SINI
+    // =========================
+
+    // Storage keys
+    const ORDERS_KEY = 'topup_demo_orders_v1';
+    const CHATS_KEY  = 'topup_demo_chats_v1';
+
+    // Produk & cart
+    let cart = [];
+
+    function addToCart(name, price){
+      const found = cart.find(i => i.name === name);
+      if(found) found.qty++;
+      else cart.push({name, price, qty:1});
+      renderCart();
+    }
+
+    function changeQty(idx, delta){
+      cart[idx].qty = Math.max(1, cart[idx].qty + delta);
+      renderCart();
+    }
+
+    function removeCart(idx){
+      cart.splice(idx,1);
+      renderCart();
+    }
+
+    function renderCart(){
+      const el = document.getElementById('cart-list');
+      el.innerHTML = '';
+      let total = 0;
+      if(cart.length === 0){
+        el.innerHTML = '<div class="muted">Keranjang kosong. Tambahkan paket.</div>';
+      } else {
+        cart.forEach((it, idx) => {
+          total += it.price * it.qty;
+          const div = document.createElement('div');
+          div.className = 'cart-item';
+          div.innerHTML = `
+            <div>
+              <div style="font-weight:600">${it.name}</div>
+              <div class="small">Rp ${ (it.price*it.qty).toLocaleString('id-ID') } (${it.qty} x Rp ${it.price.toLocaleString('id-ID')})</div>
+            </div>
+            <div style="text-align:right">
+              <div class="flex" style="flex-direction:column;align-items:flex-end">
+                <div style="display:flex;gap:6px">
+                  <button class="small-btn" onclick="changeQty(${idx}, -1)">-</button>
+                  <button class="small-btn" onclick="changeQty(${idx}, 1)">+</button>
+                </div>
+                <button style="margin-top:6px" class="small-btn" onclick="removeCart(${idx})">Hapus</button>
+              </div>
+            </div>
+          `;
+          el.appendChild(div);
+        });
+      }
+      document.getElementById('total').innerText = total.toLocaleString('id-ID');
+    }
+
+    // Preview receipt image
+    document.getElementById('receipt').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if(!f) { document.getElementById('preview').style.display='none'; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById('preview');
+        img.src = reader.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(f);
+    });
+
+    // Build order message and open WA
+    function sendOrderToWA(){
+      const username = document.getElementById('username').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const payment = document.getElementById('payment').value || '-';
+      if(cart.length === 0) { setOrderMsg('Keranjang kosong!', true); return; }
+      if(!username || !phone){ setOrderMsg('Isi username dan nomor HP terlebih dahulu!', true); return; }
+      // build message
+      let msg = `🛒 *Order TopUp*\n`;
+      msg += `Game ID / Username: ${username}\n`;
+      msg += `No HP: ${phone}\n`;
+      msg += `Metode: ${payment}\n\n`;
+      msg += `Rincian:\n`;
+      cart.forEach(it => {
+        msg += `- ${it.name} x${it.qty} = Rp ${(it.price*it.qty).toLocaleString('id-ID')}\n`;
+      });
+      msg += `\nTotal: Rp ${ parseInt(document.getElementById('total').innerText.replace(/\./g,'')) .toLocaleString('id-ID') }\n`;
+      msg += `\n*Note:* Saya sudah upload bukti pembayaran (jika ada).`;
+      // save order locally
+      saveOrderLocal(true);
+      // open whatsapp (wa.me)
+      const phoneTo = ADMIN_PHONE.replace(/\D/g,'');
+      const waUrl = `https://wa.me/${phoneTo}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    // Save order to localStorage (optionally called from sendOrderToWA)
+    function saveOrderLocal(openMsg=false){
+      const username = document.getElementById('username').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const payment = document.getElementById('payment').value || '-';
+      const receiptFile = document.getElementById('receipt').files[0] || null;
+
+      if(cart.length === 0){ setOrderMsg('Keranjang kosong!', true); return; }
+      if(!username || !phone){ setOrderMsg('Isi username dan nomor HP terlebih dahulu!', true); return; }
+
+      const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+      const order = {
+        id: 'ORD' + Date.now(),
+        username, phone, payment,
+        items: cart.map(it => ({name:it.name, price:it.price, qty:it.qty})),
+        total: parseInt(document.getElementById('total').innerText.replace(/\./g,'')),
+        receiptName: receiptFile ? receiptFile.name : null,
+        createdAt: new Date().toISOString()
+      };
+      orders.push(order);
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      setOrderMsg('Pesanan disimpan lokal ✅', false);
+      cart = []; renderCart();
+      document.getElementById('receipt').value = '';
+      document.getElementById('preview').style.display='none';
+      if(openMsg) {
+        // small delay message
+        setTimeout(()=> setOrderMsg('Membuka WhatsApp...', false), 200);
+      }
+    }
+
+    function setOrderMsg(txt, isError=false){
+      const el = document.getElementById('order-msg');
+      el.innerHTML = `<span style="color:${isError? '#c0392b' : '#1b9c2a'}">${txt}</span>`;
+      setTimeout(()=> el.innerHTML = '', 6000);
+    }
+
+    // ===== chat widget =====
+    const openChatBtn = document.getElementById('openChatBtn');
+    const chatPanel = document.getElementById('chatPanel');
+    const chatBody = document.getElementById('chatBody');
+
+    openChatBtn.addEventListener('click', toggleChat);
+    function toggleChat(){
+      const hidden = chatPanel.classList.toggle('hidden');
+      chatPanel.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+      if(!hidden) renderChats();
+    }
+
+    function sendChat(){
+      const name = document.getElementById('chatName').value.trim() || 'Anon';
+      const phone = document.getElementById('chatPhone').value.trim();
+      const text = document.getElementById('chatText').value.trim();
+      if(!text) return;
+      const chats = JSON.parse(localStorage.getItem(CHATS_KEY) || '[]');
+      const c = { id: 'C'+Date.now(), name, phone, text, createdAt: new Date().toISOString() };
+      chats.push(c);
+      localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+      document.getElementById('chatText').value = '';
+      renderChats();
+    }
+
+    function renderChats(){
+      const chats = JSON.parse(localStorage.getItem(CHATS_KEY) || '[]');
+      chatBody.innerHTML = '';
+      if(chats.length === 0) chatBody.innerHTML = '<div class="muted">Belum ada pesan. Tanyakan langsung ke admin.</div>';
+      chats.slice().reverse().forEach(c => {
+        const d = document.createElement('div');
+        d.style.display = 'flex'; d.style.flexDirection = 'column'; d.style.marginBottom='8px';
+        d.innerHTML = `
+          <div class="msg user">
+            <div style="font-weight:600">${escapeHtml(c.name)} ${c.phone? ' • '+escapeHtml(c.phone) : ''}</div>
+            <div style="margin-top:6px">${escapeHtml(c.text)}</div>
+            <div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end">
+              <button class="small-btn" onclick='openWAForChat("${c.id}")'>Kirim ke WA Admin</button>
+            </div>
+            <div class="small muted" style="margin-top:6px">${new Date(c.createdAt).toLocaleString()}</div>
+          </div>
+        `;
+        chatBody.appendChild(d);
+      });
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function openWAForChat(chatId){
+      const chats = JSON.parse(localStorage.getItem(CHATS_KEY) || '[]');
+      const c = chats.find(x => x.id === chatId);
+      if(!c) return alert('Pesan tidak ditemukan');
+      let msg = `Pesan dari ${c.name}${c.phone? ' • '+c.phone : ''}\n\n${c.text}\n\n(Terima kasih, admin akan membalas)`;
+      const waUrl = `https://wa.me/${ADMIN_PHONE.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    // ===== Admin local view (read storage) =====
+    function isAdminView(){
+      try {
+        return new URLSearchParams(window.location.search).get('admin') === '1';
+      } catch(err){ return false; }
+    }
+
+    if(isAdminView()){
+      renderAdminView();
+    } else {
+      renderCart();
+    }
+
+    function renderAdminView(){
+      document.body.innerHTML = '';
+      const root = document.createElement('div');
+      root.style.maxWidth = '1100px';
+      root.style.margin = '20px auto';
+      root.innerHTML = `
+        <h1>Admin View — Data Lokal</h1>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:320px" class="card">
+            <h2>Orders tersimpan</h2>
+            <div id="adminOrders"></div>
+          </div>
+          <div style="width:420px;min-width:320px" class="card">
+            <h2>Chat tersimpan</h2>
+            <div id="adminChats"></div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <a href="./" class="small-btn">Kembali ke User View</a>
+        </div>
+      `;
+      document.body.appendChild(root);
+      const ordEl = document.getElementById('adminOrders');
+      const chEl  = document.getElementById('adminChats');
+
+      const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]').slice().reverse();
+      if(orders.length===0) ordEl.innerHTML = '<div class="muted">Belum ada pesanan tersimpan.</div>';
+      else {
+        orders.forEach(o => {
+          const d = document.createElement('div');
+          d.style.borderBottom = '1px dashed #eee'; d.style.padding='8px';
+          d.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div><strong>${o.username}</strong> • ${o.phone}</div>
+              <div><button class="small-btn" onclick='replyOrder("${o.phone}", "${o.id}")'>Reply via WA</button></div>
+            </div>
+            <div class="small muted">ID: ${o.id} • ${new Date(o.createdAt).toLocaleString()}</div>
+            <div style="margin-top:6px">
+              ${ o.items.map(it => `<div class="small">- ${it.name} x${it.qty} = Rp ${ (it.price*it.qty).toLocaleString('id-ID') }</div>`).join('') }
+            </div>
+            <div style="margin-top:6px;font-weight:700">Total: Rp ${o.total.toLocaleString('id-ID')}</div>
+          `;
+          ordEl.appendChild(d);
+        });
+      }
+
+      const chats = JSON.parse(localStorage.getItem(CHATS_KEY) || '[]').slice().reverse();
+      if(chats.length===0) chEl.innerHTML = '<div class="muted">Belum ada chat tersimpan.</div>';
+      else {
+        chats.forEach(c => {
+          const d = document.createElement('div');
+          d.style.borderBottom='1px dashed #eee'; d.style.padding='8px';
+          d.innerHTML = `
+            <div style="display:flex;justify-content:space-between">
+              <div><strong>${escapeHtml(c.name)}</strong> ${c.phone? ' • '+escapeHtml(c.phone) : ''}</div>
+              <div><button class="small-btn" onclick='openWAForChat("${c.id}")'>Reply WA</button></div>
+            </div>
+            <div style="margin-top:6px">${escapeHtml(c.text)}</div>
+            <div class="small muted" style="margin-top:6px">${new Date(c.createdAt).toLocaleString()}</div>
+          `;
+          chEl.appendChild(d);
+        });
+      }
+    }
+
+    // Admin helper to reply an order via WA prefilled
+    function replyOrder(userPhone, orderId){
+      const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+      const o = orders.find(x => x.id === orderId);
+      if(!o) return alert('Order not found');
+      const reply = `Halo ${o.username}, pesanan Anda (${o.id}) sedang diproses. Total Rp ${o.total.toLocaleString('id-ID')}.`;
+      const userPhoneClean = (userPhone || '').replace(/\D/g,'');
+      if(!userPhoneClean) return alert('Nomor user tidak valid');
+      const waUrl = `https://wa.me/${userPhoneClean}?text=${encodeURIComponent(reply)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    // small helper to escape HTML
+    function escapeHtml(s){ return (s+'').replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+    // expose some functions to global (for inline onclick)
+    window.addToCart = addToCart;
+    window.changeQty = changeQty;
+    window.removeCart = removeCart;
+    window.sendOrderToWA = sendOrderToWA;
+    window.saveOrderLocal = saveOrderLocal;
+    window.openWAForChat = openWAForChat;
+    window.replyOrder = replyOrder;
+    window.toggleChat = toggleChat;
+  </script>
+</body>
+</html>
